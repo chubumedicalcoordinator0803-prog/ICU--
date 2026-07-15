@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>特定入院・DPC包括 2026年6月度ダッシュボード</title>
+<style>
+:root {
+  --ink:#17313e; --muted:#637781; --line:#dbe5e9; --bg:#f4f8fa; --card:#ffffff;
+  --deep:#174f6a; --mid:#3f7f99; --light:#dcecf2; --cyan:#68a6bd;
+  --good:#167157; --bad:#b04a4a; --warn:#9b6a1d; --softgood:#e8f5f0; --softbad:#fbeeee;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Yu Gothic UI","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+.container{max-width:1280px;margin:auto;padding:28px}
+header{background:linear-gradient(135deg,#123f56,#2c728e);color:white;border-radius:22px;padding:30px 34px;box-shadow:0 14px 35px rgba(19,63,86,.18)}
+header .eyebrow{font-size:13px;letter-spacing:.12em;opacity:.78}
+h1{font-size:30px;line-height:1.25;margin:7px 0 8px}
+header p{margin:0;opacity:.88}
+.header-meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-size:12px;opacity:.85}
+.section{margin-top:26px}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:12px}
+.section h2{font-size:21px;margin:0}
+.section-desc{font-size:12px;color:var(--muted)}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 18px rgba(23,49,62,.05)}
+.card{padding:18px 19px}
+.card .label{font-size:12px;color:var(--muted);font-weight:700}
+.card .value{font-size:27px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+.card .delta{font-size:13px;font-weight:700;margin-top:5px}
+.card .note{font-size:11px;color:var(--muted);margin-top:4px}
+.positive{color:var(--good)!important;font-weight:700}
+.negative{color:var(--bad)!important;font-weight:700}
+.neutral{color:var(--warn)!important;font-weight:700}
+.hero-message{display:grid;grid-template-columns:1.4fr .8fr;gap:14px;margin-top:14px}
+.message{padding:20px 22px;background:linear-gradient(120deg,#eef7fa,#fff);border-left:5px solid var(--deep)}
+.message strong{font-size:18px}
+.rule-box{padding:18px 20px;background:#fff8e9;border-color:#f0ddb3}
+.rule-box b{display:block;color:#805816;margin-bottom:4px}
+.overlap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.overlap-item{padding:17px;text-align:center}
+.overlap-item .n{font-size:28px;font-weight:800}
+.overlap-item .t{font-size:12px;color:var(--muted)}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.metric-panel{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 5px 18px rgba(23,49,62,.05)}
+.metric-panel h3{margin:0;padding:14px 17px;background:#eef5f7;font-size:16px}
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th,.data-table td{padding:10px 12px;border-bottom:1px solid #e7eef1;text-align:right;white-space:nowrap}
+.data-table th:first-child,.data-table td:first-child{text-align:left}
+.data-table thead th{background:#f9fbfc;color:var(--muted);font-size:11px}
+.data-table tbody tr:last-child th,.data-table tbody tr:last-child td{border-bottom:0}
+.chart-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.chart-panel{padding:17px 18px}
+.chart-panel h3{margin:0 0 4px;font-size:16px}
+.chart-panel p{font-size:12px;color:var(--muted);margin:0 0 8px}
+svg{width:100%;height:auto;display:block}
+.bridge{padding:18px}
+.bridge-row{display:grid;grid-template-columns:120px 1fr;gap:18px;padding:15px 0;border-bottom:1px solid var(--line)}
+.bridge-row:last-child{border-bottom:0}
+.bridge-name{font-weight:800;padding-top:23px}
+.bridge-items{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.bridge-item span{font-size:11px;color:var(--muted)}
+.bridge-item b{display:block;font-size:13px;margin-top:5px}
+.bridge-track{height:10px;background:#edf2f4;border-radius:999px;overflow:hidden;margin-top:5px}
+.bridge-track i{display:block;height:100%;border-radius:999px}
+.bar-pos{background:#2f8a70} .bar-neg{background:#c97070} .bar-net{background:#2d6f8b}
+.bridge-item.net{padding-left:10px;border-left:1px solid var(--line)}
+.q-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:14px}
+.q-summary .card .value{font-size:23px}
+.insight-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.insight{padding:20px}
+.insight .tag{display:inline-block;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:#e5f0f4;color:#255c72}
+.insight h3{font-size:16px;margin:10px 0 7px}
+.insight p{font-size:13px;color:#465c67;margin:0}
+.method{padding:19px 22px}
+.method ol{margin:8px 0 0;padding-left:20px;font-size:13px;color:#465c67}
+.method li{margin:6px 0}
+.footnote{font-size:11px;color:var(--muted);margin-top:10px}
+footer{text-align:center;color:#768892;font-size:11px;padding:30px 0 10px}
+@media(max-width:960px){
+  .kpi-grid,.overlap-grid{grid-template-columns:repeat(2,1fr)}
+  .metric-grid,.chart-grid,.hero-message,.insight-grid{grid-template-columns:1fr}
+  .bridge-items{grid-template-columns:1fr}
+  .q-summary{grid-template-columns:1fr}
+  .data-table{font-size:12px}
+  .table-scroll{overflow:auto}
+}
+@media(max-width:560px){
+  .container{padding:14px} header{padding:24px 20px} h1{font-size:24px}
+  .kpi-grid,.overlap-grid{grid-template-columns:1fr}
+  .bridge-row{grid-template-columns:1fr}
+}
+@media print{
+  body{background:white} .container{max-width:none;padding:10mm} header,.card,.panel,.metric-panel{box-shadow:none}
+  .section{break-inside:avoid} footer{display:none}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div class="eyebrow">ICUチーム月次報告｜2026年度</div>
+  <h1>特定入院・DPC包括　6月度ダッシュボード</h1>
+  <p>前年比、4～6月累計、3年推移、収益構造、患者構成を重複ルールを統一して整理</p>
+  <div class="header-meta">
+    <span>対象：2026年6月締め</span>
+    <span>比較：2025年6月／2024～2026年度4～6月</span>
+    <span>作成日：2026年7月15日</span>
+    <span>出典：コピー特定入院・DPC包括.xlsm</span>
+  </div>
+</header>
+
+<section class="section">
+  <div class="section-head">
+    <h2>1. 6月総括</h2><div class="section-desc">分析対象収益＝特定入院稼働額＋DPC包括入院稼働額</div>
+  </div>
+  <div class="kpi-grid">
+    <div class="card"><div class="label">分析対象収益</div><div class="value">5,875.7万円</div><div class="delta positive">前年比 ＋1,465.9万円（+33.2%）</div><div class="note">病院全体の入院収益ではありません</div></div>
+    <div class="card"><div class="label">重複排除後の患者コード数</div><div class="value">74人</div><div class="delta positive">前年46人 → 74人（+60.9%）</div><div class="note">特定入院・DPCの患者コードを集合化</div></div>
+    <div class="card"><div class="label">特定入院稼働額</div><div class="value">3,904.8万円</div><div class="delta positive">前年比 +38.3%</div><div class="note">構成比 66.5%</div></div>
+    <div class="card"><div class="label">DPC包括入院稼働額</div><div class="value">1,971.0万円</div><div class="delta positive">前年比 +24.3%</div><div class="note">構成比 33.5%</div></div>
+  </div>
+  <div class="hero-message">
+    <div class="panel message"><strong>6月は、患者数・患者日数の増加による「件数主導の増収」です。</strong><br>
+    患者単価は低下しましたが、患者1日当たり収益は特定入院で＋0.6%、DPCで▲1.7%にとどまり、単価低下の中心は1患者当たり日数の短縮です。</div>
+    <div class="panel rule-box"><b>集計ルール</b>収益は2区分を加算できます。患者数は重複するため加算せず、患者コードの和集合で把握します。</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>2. 患者数の重複整理</h2><div class="section-desc">2026年6月・患者コードベース</div></div>
+  <div class="overlap-grid">
+    <div class="card overlap-item"><div class="n">74人</div><div class="t">重複排除後の全患者</div></div>
+    <div class="card overlap-item"><div class="n">72人</div><div class="t">特定入院・DPCの両方</div></div>
+    <div class="card overlap-item"><div class="n">1人</div><div class="t">特定入院のみ</div></div>
+    <div class="card overlap-item"><div class="n">1人</div><div class="t">DPC包括のみ</div></div>
+  </div>
+  <div class="footnote">特定入院73人、DPC包括73人ですが、72人が重複しています。したがって146人とは集計しません。</div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>3. 6月前年比</h2><div class="section-desc">患者数・収益・滞在日数・収益密度・構成を同一基準で比較</div></div>
+  <div class="metric-grid">
+    
+    <div class="metric-panel">
+      <h3>特定入院</h3>
+      <table class="data-table">
+        <thead><tr><th>指標</th><th>2025年6月</th><th>2026年6月</th><th>前年差</th></tr></thead>
+        <tbody>
+          <tr><th>実患者数</th><td>43人</td><td>73人</td><td class="positive">+69.8%</td></tr>
+          <tr><th>稼働額</th><td>2,824.2万円</td><td>3,904.8万円</td><td class="positive">+38.3%</td></tr>
+          <tr><th>患者単価</th><td>656,783円</td><td>534,901円</td><td class="negative">-18.6%</td></tr>
+          <tr><th>患者日数</th><td>208日</td><td>286日</td><td class="positive">+37.5%</td></tr>
+          <tr><th>1患者当たり日数</th><td>4.84日</td><td>3.92日</td><td class="negative">-19.0%</td></tr>
+          <tr><th>患者1日当たり収益</th><td>135,777円</td><td>136,531円</td><td class="positive">+0.6%</td></tr>
+          <tr><th>平均日別患者数</th><td>6.9人/日</td><td>9.5人/日</td><td class="positive">+37.5%</td></tr>
+          <tr><th>最大日別患者数</th><td>10人</td><td>11人</td><td class="positive">＋1人</td></tr>
+          <tr><th>1～2日患者割合</th><td>41.9%</td><td>49.3%</td><td class="neutral">+7.5pt</td></tr>
+          <tr><th>上位5患者の収益構成比</th><td>40.5%</td><td>21.7%</td><td class="positive">-18.8pt</td></tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="metric-panel">
+      <h3>DPC包括入院</h3>
+      <table class="data-table">
+        <thead><tr><th>指標</th><th>2025年6月</th><th>2026年6月</th><th>前年差</th></tr></thead>
+        <tbody>
+          <tr><th>実患者数</th><td>43人</td><td>73人</td><td class="positive">+69.8%</td></tr>
+          <tr><th>稼働額</th><td>1,585.7万円</td><td>1,971.0万円</td><td class="positive">+24.3%</td></tr>
+          <tr><th>患者単価</th><td>368,759円</td><td>269,994円</td><td class="negative">-26.8%</td></tr>
+          <tr><th>患者日数</th><td>249日</td><td>315日</td><td class="positive">+26.5%</td></tr>
+          <tr><th>1患者当たり日数</th><td>5.79日</td><td>4.32日</td><td class="negative">-25.5%</td></tr>
+          <tr><th>患者1日当たり収益</th><td>63,681円</td><td>62,570円</td><td class="negative">-1.7%</td></tr>
+          <tr><th>平均日別患者数</th><td>8.3人/日</td><td>10.5人/日</td><td class="positive">+26.5%</td></tr>
+          <tr><th>最大日別患者数</th><td>10人</td><td>12人</td><td class="positive">＋2人</td></tr>
+          <tr><th>1～2日患者割合</th><td>37.2%</td><td>47.9%</td><td class="neutral">+10.7pt</td></tr>
+          <tr><th>上位5患者の収益構成比</th><td>50.2%</td><td>30.3%</td><td class="positive">-19.9pt</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>4. 収益増減の分解</h2><div class="section-desc">前年差＝患者数効果＋患者単価効果</div></div>
+  <div class="panel bridge">
+    
+    <div class="bridge-row">
+      <div class="bridge-name">特定入院</div>
+      <div class="bridge-items">
+        <div class="bridge-item"><span>患者数効果</span><div class="bridge-track"><i class="bar-pos" style="width:100.0%"></i></div><b>＋19.7百万円</b></div>
+        <div class="bridge-item"><span>単価効果</span><div class="bridge-track"><i class="bar-neg" style="width:45.2%"></i></div><b>-8.9百万円</b></div>
+        <div class="bridge-item net"><span>純増</span><div class="bridge-track"><i class="bar-net" style="width:54.8%"></i></div><b>＋10.8百万円</b></div>
+      </div>
+    </div>
+    
+    <div class="bridge-row">
+      <div class="bridge-name">DPC包括</div>
+      <div class="bridge-items">
+        <div class="bridge-item"><span>患者数効果</span><div class="bridge-track"><i class="bar-pos" style="width:56.1%"></i></div><b>＋11.1百万円</b></div>
+        <div class="bridge-item"><span>単価効果</span><div class="bridge-track"><i class="bar-neg" style="width:36.6%"></i></div><b>-7.2百万円</b></div>
+        <div class="bridge-item net"><span>純増</span><div class="bridge-track"><i class="bar-net" style="width:19.6%"></i></div><b>＋3.9百万円</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">分解式：患者数効果＝（当年患者数－前年患者数）×前年単価、単価効果＝当年患者数×（当年単価－前年単価）。</div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>5. 2026年度 4～6月の月次推移</h2><div class="section-desc">患者数は重複排除後の全患者、区分別人数は参考表示</div></div>
+  <div class="chart-grid">
+    <div class="panel chart-panel"><h3>分析対象収益</h3><p>6月は4月・5月を上回り、四半期最高の5,875.7万円。</p>
+<svg viewBox="0 0 760 300" role="img" aria-label="分析対象収益の月次推移">
+  <style>.svg-label{font:12px sans-serif;fill:#405261}.svg-value{font:700 12px sans-serif;fill:#16394a}.svg-tick{font:11px sans-serif;fill:#73838e}</style>
+  <text x="12" y="18" class="svg-tick">百万円</text>
+  <rect x="105" y="139.06368245925484" width="90" height="100.93631754074515" rx="5" fill="#1d5b78"/><rect x="105" y="82.39164454601476" width="90" height="56.67203791324007" rx="5" fill="#68a6bd"/><text x="150.0" y="74.39164454601476" text-anchor="middle" class="svg-value">44.1百万円</text><text x="150.0" y="262" text-anchor="middle" class="svg-label">25年6月</text><rect x="260" y="103.00541770887742" width="90" height="136.99458229112258" rx="5" fill="#1d5b78"/><rect x="260" y="38.23835978876501" width="90" height="64.7670579201124" rx="5" fill="#68a6bd"/><text x="305.0" y="30.23835978876501" text-anchor="middle" class="svg-value">56.5百万円</text><text x="305.0" y="262" text-anchor="middle" class="svg-label">26年4月</text><rect x="415" y="99.89771859875819" width="90" height="140.1022814012418" rx="5" fill="#1d5b78"/><rect x="415" y="41.28802390715301" width="90" height="58.60969469160518" rx="5" fill="#68a6bd"/><text x="460.0" y="33.28802390715301" text-anchor="middle" class="svg-value">55.6百万円</text><text x="460.0" y="262" text-anchor="middle" class="svg-label">26年5月</text><rect x="570" y="100.44239261463807" width="90" height="139.55760738536193" rx="5" fill="#1d5b78"/><rect x="570" y="30.0" width="90" height="70.44239261463807" rx="5" fill="#68a6bd"/><text x="615.0" y="22.0" text-anchor="middle" class="svg-value">58.8百万円</text><text x="615.0" y="262" text-anchor="middle" class="svg-label">26年6月</text><line x1="70" x2="720" y1="240.0" y2="240.0" stroke="#dbe5ea" stroke-width="1"/><text x="60" y="244.0" text-anchor="end" class="svg-tick">0</text><line x1="70" x2="720" y1="168.5195322930883" y2="168.5195322930883" stroke="#dbe5ea" stroke-width="1"/><text x="60" y="172.5195322930883" text-anchor="end" class="svg-tick">20</text><line x1="70" x2="720" y1="97.03906458617661" y2="97.03906458617661" stroke="#dbe5ea" stroke-width="1"/><text x="60" y="101.03906458617661" text-anchor="end" class="svg-tick">40</text><line x1="70" x2="720" y1="25.558596879264883" y2="25.558596879264883" stroke="#dbe5ea" stroke-width="1"/><text x="60" y="29.558596879264883" text-anchor="end" class="svg-tick">60</text>
+  <g transform="translate(500,12)">
+    <rect width="13" height="13" rx="2" fill="#1d5b78"/><text x="19" y="11" class="svg-label">特定入院</text>
+    <rect x="90" width="13" height="13" rx="2" fill="#68a6bd"/><text x="109" y="11" class="svg-label">DPC包括</text>
+  </g>
+</svg>
+</div>
+    <div class="panel chart-panel">
+      <h3>月次構造</h3>
+      <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th>月</th><th>全患者</th><th>両区分重複</th><th>特定人数</th><th>DPC人数</th><th>特定収益</th><th>DPC収益</th><th>合計</th></tr></thead>
+        <tbody>
+    <tr>
+      <th>2026年4月</th>
+      <td>65人</td>
+      <td>60人</td>
+      <td>65人</td>
+      <td>60人</td>
+      <td>3,833.1万円</td>
+      <td>1,812.2万円</td>
+      <td><strong>5,645.2万円</strong></td>
+    </tr>
+    <tr>
+      <th>2026年5月</th>
+      <td>63人</td>
+      <td>56人</td>
+      <td>62人</td>
+      <td>57人</td>
+      <td>3,920.0万円</td>
+      <td>1,639.9万円</td>
+      <td><strong>5,559.9万円</strong></td>
+    </tr>
+    <tr>
+      <th>2026年6月</th>
+      <td>74人</td>
+      <td>72人</td>
+      <td>73人</td>
+      <td>73人</td>
+      <td>3,904.8万円</td>
+      <td>1,971.0万円</td>
+      <td><strong>5,875.7万円</strong></td>
+    </tr></tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>6. 4～6月累計</h2><div class="section-desc">患者数は各月の実患者数の合計（延べ月次数）</div></div>
+  <div class="q-summary">
+    <div class="card"><div class="label">分析対象収益</div><div class="value">1.71億円</div><div class="delta positive">前年比 +23.7%</div><div class="note">＋3,277.9万円</div></div>
+    <div class="card"><div class="label">特定入院</div><div class="value">1.17億円</div><div class="delta positive">患者数 200人（前年比 +39.9%）</div><div class="note">患者単価 582,893円</div></div>
+    <div class="card"><div class="label">DPC包括</div><div class="value">0.54億円</div><div class="delta positive">患者数 190人（前年比 +41.8%）</div><div class="note">患者単価 285,421円</div></div>
+  </div>
+  <div class="panel table-scroll">
+    <table class="data-table">
+      <thead><tr><th>年度</th><th>特定・延べ月次患者</th><th>特定収益</th><th>特定患者単価</th><th>DPC・延べ月次患者</th><th>DPC収益</th><th>DPC患者単価</th><th>分析対象収益</th></tr></thead>
+      <tbody>
+    <tr>
+      <th>2024年度</th>
+      <td>170人</td>
+      <td>0.92億円</td>
+      <td>538,309円</td>
+      <td>158人</td>
+      <td>0.34億円</td>
+      <td>215,693円</td>
+      <td><strong>1.26億円</strong></td>
+    </tr>
+    <tr>
+      <th>2025年度</th>
+      <td>143人</td>
+      <td>0.93億円</td>
+      <td>650,800円</td>
+      <td>134人</td>
+      <td>0.45億円</td>
+      <td>335,563円</td>
+      <td><strong>1.38億円</strong></td>
+    </tr>
+    <tr>
+      <th>2026年度</th>
+      <td>200人</td>
+      <td>1.17億円</td>
+      <td>582,893円</td>
+      <td>190人</td>
+      <td>0.54億円</td>
+      <td>285,421円</td>
+      <td><strong>1.71億円</strong></td>
+    </tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>7. 3年比較</h2><div class="section-desc">各年度4～6月累計・分析対象収益</div></div>
+  <div class="chart-grid">
+    <div class="panel chart-panel"><h3>収益規模</h3><p>2026年度は3年間で最大。2024年度比＋36.0%、2025年度比＋23.7%。</p>
+<svg viewBox="0 0 760 285" role="img" aria-label="4月から6月の3年比較">
+<style>.svg-label{font:12px sans-serif;fill:#405261}.svg-value{font:700 13px sans-serif;fill:#16394a}</style>
+<line x1="60" x2="700" y1="235" y2="235" stroke="#cbd8de"/>
+<rect x="110" y="95.29678075996586" width="110" height="139.70321924003414" rx="8" fill="#9eb7c2"/><text x="165" y="85.29678075996586" text-anchor="middle" class="svg-value">1.26億円</text><text x="165" y="260" text-anchor="middle" class="svg-label">2024年度</text><rect x="305" y="81.46160573074954" width="110" height="153.53839426925046" rx="8" fill="#5d8da2"/><text x="360" y="71.46160573074954" text-anchor="middle" class="svg-value">1.38億円</text><text x="360" y="260" text-anchor="middle" class="svg-label">2025年度</text><rect x="500" y="45.0" width="110" height="190.0" rx="8" fill="#174f6a"/><text x="555" y="35.0" text-anchor="middle" class="svg-value">1.71億円</text><text x="555" y="260" text-anchor="middle" class="svg-label">2026年度</text>
+</svg>
+</div>
+    <div class="panel chart-panel">
+      <h3>構造の変化</h3>
+      <table class="data-table">
+        <tbody>
+          <tr><th>特定入院患者単価</th><td>2024年度 538,309円</td><td>2025年度 650,800円</td><td>2026年度 582,893円</td></tr>
+          <tr><th>DPC患者単価</th><td>2024年度 215,693円</td><td>2025年度 335,563円</td><td>2026年度 285,421円</td></tr>
+          <tr><th>2026年度 vs 2024年度</th><td colspan="3">特定入院：患者数 +17.6%／収益 +27.4%　　DPC：患者数 +20.3%／収益 +59.1%</td></tr>
+        </tbody>
+      </table>
+      <div class="footnote">2025年度は「少数・高単価」、2026年度は「患者数増・単価正常化」の構造です。</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>8. 分析結果</h2><div class="section-desc">事実と解釈を分離</div></div>
+  <div class="insight-grid">
+    <div class="card insight"><span class="tag">事実 1</span><h3>収益は明確に増加</h3><p>6月の分析対象収益は前年比33.2%増、4～6月累計は23.7%増。両区分とも患者数増加が最大の寄与要因です。</p></div>
+    <div class="card insight"><span class="tag">事実 2</span><h3>単価低下は滞在日数短縮と連動</h3><p>1患者当たり日数は特定入院▲19.0%、DPC▲25.5%。一方、患者1日当たり収益は概ね前年水準です。</p></div>
+    <div class="card insight"><span class="tag">事実 3</span><h3>高額少数患者への依存が低下</h3><p>上位5患者の収益構成比は、特定入院40.5%→21.7%、DPC50.2%→30.3%。収益がより広い患者群に分散しています。</p></div>
+    <div class="card insight"><span class="tag">解釈 1</span><h3>6月は回転型の増収</h3><p>短期患者が増え、日別患者数も上昇しています。長期・高単価症例による一過性の増収ではありません。</p></div>
+    <div class="card insight"><span class="tag">解釈 2</span><h3>現在の弱点は患者数依存</h3><p>単価低下分を患者数増加で上回っています。今後患者数が減少すると、収益への影響が大きく出る構造です。</p></div>
+    <div class="card insight"><span class="tag">確認事項</span><h3>効率化か負荷増かは未判定</h3><p>再入室・再入院、重症度、死亡率、転棟先、人工呼吸器管理日数、看護必要度との突合が必要です。</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>9. 集計定義・注意事項</h2></div>
+  <div class="panel method">
+    <ol>
+      <li><strong>患者数：</strong>各月・各区分内は患者コードの重複を除外。特定入院とDPCの合計患者数は、患者コードの和集合で算出。</li>
+      <li><strong>患者日数：</strong>患者コード×日付の重複を除いた組み合わせ数。特定入院は同一日に複数の加算行があるため、単純な明細行数は使用していません。</li>
+      <li><strong>収益：</strong>金額明細の合計。特定入院とDPC包括は異なる収益項目のため、分析対象収益として加算。</li>
+      <li><strong>4～6月患者数：</strong>各月の実患者数を合計した延べ月次数。同一患者が複数月に存在する場合は複数回含まれます。</li>
+      <li><strong>ユニーク患者：</strong>患者コードベースであり、同一患者の複数入院を識別する入院IDはありません。</li>
+      <li><strong>2024年度：</strong>集計シートの患者数に数式エラーがあるため、特24・D24の元明細から再集計。2025年度4～6月は集計値、2025年6月詳細はformatシートの元明細を使用。</li>
+    </ol>
+  </div>
+</section>
+
+<footer>ICUチーム月次報告｜特定入院・DPC包括 2026年6月度</footer>
+</div>
+</body>
+</html>
